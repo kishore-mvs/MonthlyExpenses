@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14532d">
+<meta name="description" content="Private offline personal expense tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>My Expense Tracker</title>
+<style>
+:root{--green:#166534;--green2:#15803d;--bg:#f4f7f4;--card:#fff;--ink:#17231a;--muted:#68756b;--line:#e3eae4;--red:#b91c1c;--amber:#a16207}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+header{background:linear-gradient(135deg,#14532d,#15803d);color:white;padding:22px 18px 18px;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0002}
+.headrow{display:flex;justify-content:space-between;align-items:center;gap:12px}h1{font-size:21px;margin:0;font-weight:750}.sub{opacity:.85;font-size:12px;margin-top:4px}
+select,input,button,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;font-weight:650}
+.headerbtn{background:#ffffff20;color:white;border:1px solid #ffffff55}
+main{max-width:850px;margin:auto;padding:16px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:0 0 15px}
+.tab{background:#e5eee6;color:#31533a;padding:10px 4px;font-size:12px;border-radius:10px}.tab.active{background:var(--green);color:white}
+.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin-bottom:13px;box-shadow:0 2px 8px #142d1810}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.metric{padding:13px;background:#f7faf7;border-radius:13px}.metric small{display:block;color:var(--muted);font-size:12px}.metric strong{display:block;font-size:21px;margin-top:4px;overflow-wrap:anywhere}
+h2{font-size:17px;margin:0 0 13px}h3{font-size:14px;margin:0 0 8px}
+label{display:block;font-size:12px;color:var(--muted);font-weight:650;margin:10px 0 5px}
+input,select,textarea{width:100%;border:1px solid #d6e0d7;border-radius:10px;padding:11px;background:white;color:var(--ink);min-height:43px}
+textarea{min-height:70px;resize:vertical}
+.row{display:flex;gap:9px;align-items:center}.row>*{flex:1;min-width:0}
+.primary{background:var(--green);color:white}.secondary{background:#e7efe8;color:#21472b}.danger{background:#fff0f0;color:var(--red)}.smallbtn{padding:7px 10px;font-size:12px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.hidden{display:none!important}.muted{color:var(--muted)}.amount{font-weight:750;font-variant-numeric:tabular-nums}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}.tx:last-child{border:0}
+.txname{font-weight:650}.txmeta{font-size:12px;color:var(--muted);margin-top:3px}.expense{color:var(--red)}.income{color:var(--green2)}
+.pill{font-size:11px;padding:4px 8px;background:#edf4ee;border-radius:20px;color:#42634a}
+.bar{height:9px;background:#e8eee9;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;background:#16a34a;border-radius:9px}
+.catrow{margin:12px 0}.catrowtop{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:8}
+.bottom button{max-width:820px;width:100%;background:var(--green);color:#fff}
+.notice{font-size:12px;color:var(--muted);line-height:1.5}.empty{text-align:center;color:var(--muted);padding:25px 10px}
+@media(min-width:650px){.tabs{grid-template-columns:repeat(6,1fr)}body{padding-bottom:25px}.bottom{display:none}}
+</style>
+</head>
+<body>
+<header><div class="headrow"><div><h1>My Expense Tracker</h1><div class="sub">Private • Offline • Stored on this device</div></div><button class="headerbtn" id="installBtn" hidden>Install app</button></div></header>
+<main>
+<div class="tabs" id="tabs">
+<button class="tab active" data-page="dashboard">Dashboard</button><button class="tab" data-page="transactions">History</button><button class="tab" data-page="add">Add</button><button class="tab" data-page="budget">Budget</button><button class="tab" data-page="reports">Reports</button><button class="tab" data-page="settings">Backup</button>
+</div>
+<section id="dashboard" class="page">
+<div class="row" style="margin-bottom:12px"><div><label for="dashMonth">Selected month</label><input type="month" id="dashMonth"></div><div style="align-self:end"><button class="secondary" id="quickAdd">＋ Add transaction</button></div></div>
+<div class="card"><div class="grid">
+<div class="metric"><small>Income</small><strong id="dIncome">₹0</strong></div>
+<div class="metric"><small>Expenses</small><strong id="dExpense">₹0</strong></div>
+<div class="metric"><small>Balance</small><strong id="dBalance">₹0</strong></div>
+<div class="metric"><small>Savings rate</small><strong id="dRate">0%</strong></div>
+</div></div>
+<div class="card"><h2>Expense breakdown</h2><div id="breakdown" class="muted">No expenses recorded for this month.</div></div>
+<div class="card"><h2>Recent transactions</h2><div id="recent"></div></div>
+</section>
+<section id="transactions" class="page hidden">
+<div class="card"><h2>Transaction history</h2><div class="row"><div><label>Month</label><input type="month" id="historyMonth"></div><div><label>Type</label><select id="historyType"><option value="all">All</option><option value="expense">Expenses</option><option value="income">Income</option></select></div></div><label>Search</label><input id="searchTx" placeholder="Search category, note or payment method"><div id="historyList"></div></div>
+</section>
+<section id="add" class="page hidden">
+<div class="card"><h2 id="formTitle">Add transaction</h2><form id="txForm">
+<input type="hidden" id="txId">
+<label>Transaction type</label><select id="txType"><option value="expense">Expense</option><option value="income">Income</option></select>
+<div class="row"><div><label>Amount (₹)</label><input id="txAmount" type="number" min="0.01" step="0.01" required placeholder="e.g. 1250"></div><div><label>Date</label><input id="txDate" type="date" required></div></div>
+<label>Category</label><select id="txCategory"></select>
+<div class="row"><div><label>Payment method</label><select id="txPayment"><option>UPI</option><option>Cash</option><option>Debit Card</option><option>Credit Card</option><option>Bank Transfer</option><option>Other</option></select></div><div><label>Note (optional)</label><input id="txNote" maxlength="100" placeholder="Short description"></div></div>
+<div class="actions"><button class="primary" type="submit">Save transaction</button><button class="secondary" type="button" id="resetForm">Clear</button></div>
+</form></div>
+</section>
+<section id="budget" class="page hidden">
+<div class="card"><h2>Monthly budget</h2><label>Month</label><input type="month" id="budgetMonth"><div class="row"><div><label>Category</label><select id="budgetCategory"></select></div><div><label>Budget amount (₹)</label><input id="budgetAmount" type="number" min="0" step="1" placeholder="e.g. 10000"></div></div><div class="actions"><button class="primary" id="saveBudget">Save budget</button></div><p class="notice">Set a separate spending limit for each category. Budgets are saved month by month.</p></div>
+<div class="card"><h2>Budget vs actual</h2><div id="budgetList"></div></div>
+</section>
+<section id="reports" class="page hidden">
+<div class="card"><h2>Monthly report</h2><label>Month</label><input type="month" id="reportMonth"><div id="reportSummary"></div></div>
+<div class="card"><h2>Yearly overview</h2><label>Year</label><select id="reportYear"></select><div id="yearSummary"></div></div>
+<div class="card"><h2>Export</h2><p class="notice">Download your transactions as a CSV file that opens in Excel.</p><button class="secondary" id="exportCsv">Export all transactions (CSV)</button></div>
+</section>
+<section id="settings" class="page hidden">
+<div class="card"><h2>Backup & restore</h2><p class="notice">Your information is stored only in this browser on this device. Back up regularly, especially before clearing browser data or changing phones.</p><div class="actions"><button class="primary" id="backupBtn">Download backup</button><button class="secondary" id="restoreBtn">Restore backup</button><input id="restoreFile" type="file" accept="application/json,.json" hidden></div></div>
+<div class="card"><h2>Data management</h2><p id="dataCount" class="notice"></p><button class="danger" id="clearData">Delete all app data</button></div>
+<div class="card"><h2>About</h2><p class="notice">My Expense Tracker stores transactions and budgets locally using browser storage. No account or cloud sync is used. Anyone with access to this browser profile may be able to view the data.</p><p class="notice">For safety, keep a backup file in a secure location.</p></div>
+</section>
+</main>
+<div class="bottom"><button id="bottomAdd">＋ Add expense / income</button></div>
+<script src="app.js"></script>
+</body></html>
